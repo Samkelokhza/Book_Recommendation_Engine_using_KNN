@@ -41,4 +41,7 @@ The resulting matrix is highly sparse (mostly zeros). To prevent memory crashes 
 
 ### 5. Formatting the Output
 The `sklearn` model returns distances in ascending order (closest to furthest). To match the specific freeCodeCamp test requirements, the resulting list was reversed (`[::-1]`) so that distances appear in descending order.
+## Google colab Link
+
+https://colab.research.google.com/drive/1Nky0ErONETpmoTwHDmd_QUCYjPVHPwZV?usp=drive_link
 
