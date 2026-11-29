@@ -1,38 +1,44 @@
 # Book Recommendation Engine using K-Nearest Neighbors (KNN)
 
-## 📖 Overview
-This project is a Book Recommendation System built in Python using the **K-Nearest Neighbors (KNN)** algorithm. It uses the famous **Book-Crossings dataset**, which contains over 1.1 million ratings (on a scale of 1-10) for 270,000 books by 90,000 users. 
+## Project Overview
+This project is a Machine Learning application that builds a **Book Recommendation System** using the **K-Nearest Neighbors (KNN)** algorithm. It utilizes the popular **Book-Crossings dataset**, which contains over 1.1 million ratings (on a scale of 1-10) of 270,000 books by 90,000 users. 
 
-The goal of this engine is to recommend books that are highly similar to a given book by measuring the cosine similarity between user rating vectors.
+Given a specific book title, the engine returns a list of 5 highly similar books, along with the cosine distance from the queried book, based on historical user rating patterns.
 
-## 🛠️ Technologies Used
+## Objective
+The goal was to create a function named `get_recommends(book_title)` that returns a list containing the input book title and a nested list of 5 recommended books with their respective distances from the original book. The project successfully passed all unit tests provided by the freeCodeCamp curriculum.
+
+##Technologies & Libraries Used
 * **Python 3**
-* **Pandas** & **NumPy** (Data manipulation and matrix creation)
-* **Scikit-Learn** (`NearestNeighbors` for the KNN algorithm)
-* **SciPy** (`csr_matrix` for sparse matrix conversion)
-* **Google Colaboratory** (Development environment)
+* **Pandas**: For data manipulation, cleaning, and pivoting.
+* **NumPy**: For array operations.
+* **Scikit-Learn (`sklearn.neighbors.NearestNeighbors`)**: For implementing the KNN algorithm.
+* **SciPy (`scipy.sparse.csr_matrix`)**: For memory-efficient handling of large, sparse matrices.
+* **Google Colaboratory**: The cloud environment used for execution.
 
-## ⚙️ How It Works (The Pipeline)
+## Methodology & Implementation
 
-1. **Data Loading & Merging**: The ratings dataset (`BX-Book-Ratings.csv`) is merged with the books metadata dataset (`BX-Books.csv`) using the unique `isbn` as the key.
-2. **Data Cleaning & Filtering**: To ensure statistical significance and remove "noise" from casual readers, the data is filtered using two strict rules:
-   * Remove all users who have made fewer than 200 ratings.
-   * Remove all books that have received fewer than 100 ratings.
-3. **Matrix Construction**: A pivot table (matrix) is created where **rows are Book Titles** and **columns are Users**. The values are the ratings. Missing values are filled with `0`. 
-4. **Sparse Matrix Conversion**: Because the vast majority of users have not read the vast majority of books, the matrix is highly sparse. It is converted using `scipy.sparse.csr_matrix` to save memory and speed up computation.
-5. **KNN Model Training**: A `NearestNeighbors` model is trained using **Cosine Similarity** (`metric='cosine'`). Cosine similarity is ideal here because it measures the angle between rating vectors, making it robust against users who rate everything highly versus users who rate everything strictly.
+### 1. Data Preprocessing & Filtering
+The dataset contains many users and books with very few ratings, which adds "noise" and lacks statistical significance. To ensure the algorithm works effectively, the following filters were applied:
+* **Users** who provided fewer than **200** ratings were removed.
+* **Books** that received fewer than **100** ratings were removed.
 
-## 🚀 The `get_recommends()` Function
+### 2. Building the User-Book Matrix
+After filtering, the ratings dataset was merged with the books dataset to retrieve titles. A **Pivot Table** was created where:
+* **Rows** represent the book titles.
+* **Columns** represent the unique User IDs.
+* **Values** represent the rating scores (0 if the user did not rate the book).
 
-The core of the project is the `get_recommends(book_title)` function. 
+*Note: Duplicate entries were dropped to prevent pivot errors.*
 
-### How it works:
-* It accepts a book title as a string.
-* It finds the row index of that book in our trained model.
-* It uses `model.kneighbors()` to find the **6 closest books** (the closest one is always the book itself).
-* It skips the book itself and formats the remaining 5 neighbors into a list of lists: `[[Book Title, Distance], ...]`.
-* **Ordering**: The results are sorted in descending order of distance (farthest/most different to closest/most similar) to match the specific test requirements of the freeCodeCamp challenge.
+### 3. Memory Optimization
+The resulting matrix is highly sparse (mostly zeros). To prevent memory crashes (OOM errors) in Google Colab, the matrix was converted into a **Compressed Sparse Row (CSR) matrix** using `scipy.sparse`. 
 
-### Example Usage:
-```python
-get_recommends("The Queen of the Damned (Vampire Chronicles (Paperback))")
+### 4. K-Nearest Neighbors (KNN) Model
+* **Algorithm**: The model was instantiated with `n_neighbors=6` and `algorithm='brute'`.
+* **Metric**: **Cosine Distance** was used instead of Euclidean distance. Cosine distance is highly effective for sparse recommendation data as it measures the angle (similarity) between rating vectors, ignoring the magnitude (how many books a user rated).
+* We query **6** neighbors instead of 5 because the closest neighbor to a book is always the book itself (distance of 0). We discard the first result.
+
+### 5. Formatting the Output
+The `sklearn` model returns distances in ascending order (closest to furthest). To match the specific freeCodeCamp test requirements, the resulting list was reversed (`[::-1]`) so that distances appear in descending order.
+
